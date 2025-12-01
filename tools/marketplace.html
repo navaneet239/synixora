@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace</title>
+    <link rel="stylesheet" href="./tools.css">
+    <style>
+        body {
+            background-color: #1a1a2e; /* Dark background for the entire page */
+            color: #e0e0e0; /* Light text color */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #16213e; /* Slightly lighter dark background for the container */
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            color: #e0e0e0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #e0e0e0;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #0f3460;
+            padding-bottom: 10px;
+        }
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .app-card {
+            background-color: #0f3460; /* Darker blue for app cards */
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease-in-out;
+        }
+        .app-card:hover {
+            transform: translateY(-5px);
+        }
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #3f72af; /* Blue icon background */
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: white;
+        }
+        .app-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #e0e0e0;
+            margin-bottom: 5px;
+        }
+        .app-description {
+            font-size: 0.9em;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+            flex-grow: 1;
+        }
+        .app-rating {
+            font-size: 0.85em;
+            color: #fdd835; /* Yellow for stars */
+            margin-bottom: 15px;
+        }
+        .app-rating i {
+            margin-right: 5px;
+        }
+        .integrate-button {
+            background-color: #5c6bc0; /* Purple-blue for integrate button */
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .integrate-button:hover {
+            background-color: #3f51b5;
+        }
+        .integrate-button i {
+            font-size: 1.1em;
+        }
+
+        .join-marketplace-section {
+            background-color: #0f3460; /* Darker blue, similar to app cards */
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 40px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        .join-marketplace-section h2 {
+            color: #e0e0e0;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+        }
+        .join-marketplace-section p {
+            color: #b0b0b0;
+            font-size: 1em;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        .join-now-button {
+            background-color: #8e24aa; /* Purple for join now button */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .join-now-button:hover {
+            background-color: #6a1b9a;
+        }
+        .join-now-button i {
+            font-size: 1.2em;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .app-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            .section-title {
+                font-size: 1.5em;
+            }
+            .join-marketplace-section {
+                padding: 20px;
+            }
+        }
+        @media (max-width: 480px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+            .app-card {
+                padding: 15px;
+            }
+            .app-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.8em;
+            }
+            .app-name {
+                font-size: 1.1em;
+            }
+            .integrate-button {
+                padding: 8px 12px;
+                font-size: 0.85em;
+            }
+            .join-marketplace-section h2 {
+                font-size: 1.4em;
+            }
+            .join-now-button {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Marketplace</h1>
+
+        <h2 class="section-title">Recommended</h2>
+        <div class="app-grid">
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+        </div>
+
+        <h2 class="section-title">Top rated</h2>
+        <div class="app-grid">
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+            <div class="app-card">
+                <div class="app-icon"><i class="fas fa-cube"></i></div>
+                <div class="app-name">App name</div>
+                <div class="app-description">Curabitur et ultricies</div>
+                <div class="app-rating"><i class="fas fa-star"></i> 4.8</div>
+                <button class="integrate-button"><i class="fas fa-download"></i> Integrate</button>
+            </div>
+        </div>
+
+        <div class="join-marketplace-section">
+            <h2>Join the Marketplace Program</h2>
+            <p>Publish your apps here and Monetize them.</p>
+            <button id="join-marketplace-btn" class="join-now-button"><i class="fas fa-plus-circle"></i> Join Now</button>
+        </div>
+
+        <div id="error-message" class="error"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const joinMarketplaceBtn = document.getElementById('join-marketplace-btn');
+            const integrateButtons = document.querySelectorAll('.integrate-button');
+            const errorMessage = document.getElementById('error-message');
+
+            function displayError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+
+            function clearError() {
+                errorMessage.textContent = '';
+                errorMessage.style.display = 'none';
+            }
+
+            joinMarketplaceBtn.addEventListener('click', () => {
+                clearError();
+                alert('Thank you for your interest in joining the Marketplace Program! This is a preview. Full functionality coming soon.');
+            });
+
+            integrateButtons.forEach(button => {
+                button.addEventListener('click', (event) => {
+                    clearError();
+                    const appName = event.target.closest('.app-card').querySelector('.app-name').textContent;
+                    alert(`Simulating integration of "${appName}". This is a preview. Full functionality coming soon.`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

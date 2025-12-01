@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One Calculator Suite</title>
+    <link rel="stylesheet" href="./tools.css">
+    <style>
+        /* Tool-specific styles */
+        :root {
+            --panel-bg: #252526;
+            --btn: #3c3c3c;
+            --btn-hover: #4a4a4a;
+            --accent: #f7923b;
+            --accent-hover: #e6812a;
+            --clear: #dc3545;
+            --clear-hover: #c82333;
+            --equals: #28a745;
+            --equals-hover: #218838;
+            --text: #d4d4d4;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .suite-header {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            
+            justify-content: center;
+            gap: 8px;
+            padding: 0 10px 20px;
+        }
+        .tab {
+            background: var(--btn);
+            border: none;
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: background .2s;
+        }
+        .tab:hover {
+            background: var(--accent);
+        }
+        .tab.active {
+            background: var(--accent);
+            font-weight: 600;
+            color: black;
+        }
+        .panel {
+            display: none;
+            max-width: 420px;
+            margin: 0 auto 40px;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 12px rgba(0,0,0,.4);
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 10px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .grid-1 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .btn {
+            background: var(--btn);
+            color: var(--text);
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 18px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .btn:hover {
+            background: var(--btn-hover);
+        }
+        .btn.equals {
+            background: var(--equals);
+        }
+        .btn.equals:hover {
+            background: var(--equals-hover);
+        }
+        .btn.clear {
+            background: var(--clear);
+        }
+        .btn.clear:hover {
+            background: var(--clear-hover);
+        }
+        .btn.operator {
+            background: var(--accent);
+        }
+        .btn.operator:hover {
+            background: var(--accent-hover);
+        }
+        .output {
+            grid-column: 1/-1;
+            background: #2d2d2d;
+            color: white;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 2em;
+            text-align: right;
+            word-break: break-all;
+            margin-bottom: 10px;
+        }
+        .output small {
+            font-size: .6em;
+            color: #bbb;
+            display: block;
+            min-height: 1.2em;
+        }
+        input[type="number"], input[type="date"], select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #2d2d2d;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        label {
+            font-size: .95em;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .result {
+            background: #2d2d2d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 1.2em;
+            text-align: center;
+            min-height: 1em;
+        }
+
+        .panel-cont{display: flex;}
+       @media screen and (max-width: 768px) {
+        .panel-cont{flex-direction: column;}
+       }
+    </style>
+</head>
+<body>
+    <div class="suite-header">All-in-One Calculator Suite</div>
+
+    <div  class="panel-cont">
+    <div class="tabs" id="tabs" ></div>
+
+    <div style="flex: 1">
+    <!-- Basic/Scientific -->
+    <div class="panel active" id="basic">
+        <h2>Basic & Scientific</h2>
+        <div class="output">
+            <small id="sci-prev"></small>
+            <div id="sci-curr">0</div>
+        </div>
+        <div class="grid-4">
+            <button class="btn clear" data-sci="ac">AC</button>
+            <button class="btn clear" data-sci="del">DEL</button>
+            <button class="btn operator" data-sci="^">x²</button>
+            <button class="btn operator" data-sci="√">√</button>
+
+            <button class="btn" data-sci="7">7</button>
+            <button class="btn" data-sci="8">8</button>
+            <button class="btn" data-sci="9">9</button>
+            <button class="btn operator" data-sci="/">÷</button>
+
+            <button class="btn" data-sci="4">4</button>
+            <button class="btn" data-sci="5">5</button>
+            <button class="btn" data-sci="6">6</button>
+            <button class="btn operator" data-sci="*">×</button>
+
+            <button class="btn" data-sci="1">1</button>
+            <button class="btn" data-sci="2">2</button>
+            <button class="btn" data-sci="3">3</button>
+            <button class="btn operator" data-sci="-">−</button>
+
+            <button class="btn" data-sci="0">0</button>
+            <button class="btn" data-sci=".">.</button>
+            <button class="btn equals" data-sci="=">=</button>
+            <button class="btn operator" data-sci="+">+</button>
+
+            <button class="btn" data-sci="sin">sin</button>
+            <button class="btn" data-sci="cos">cos</button>
+            <button class="btn" data-sci="tan">tan</button>
+            <button class="btn" data-sci="π">π</button>
+        </div>
+    </div>
+
+    <!-- Unit Converter -->
+    <div class="panel" id="unit">
+        <h2>Unit Converter</h2>
+        <label>From</label>
+        <input type="number" id="unit-from" placeholder="Value">
+        <select id="unit-from-type">
+            <option value="m">Meter</option>
+            <option value="km">Kilometer</option>
+            <option value="mi">Mile</option>
+            <option value="ft">Foot</option>
+            <option value="cm">Centimeter</option>
+        </select>
+        <label>To</label>
+        <select id="unit-to-type">
+            <option value="m">Meter</option>
+            <option value="km">Kilometer</option>
+            <option value="mi">Mile</option>
+            <option value="ft">Foot</option>
+            <option value="cm">Centimeter</option>
+        </select>
+        <button class="btn equals" id="unit-convert">Convert</button>
+        <div class="result" id="unit-res">Result</div>
+    </div>
+
+    <!-- BMI -->
+    <div class="panel" id="bmi">
+        <h2>BMI Calculator</h2>
+        <label>Weight (kg)</label>
+        <input type="number" id="bmi-weight" placeholder="70">
+        <label>Height (cm)</label>
+        <input type="number" id="bmi-height" placeholder="170">
+        <button class="btn equals" id="bmi-calc">Calculate BMI</button>
+        <div class="result" id="bmi-res">Result</div>
+    </div>
+
+    <!-- Loan -->
+    <div class="panel" id="loan">
+        <h2>Loan/Mortgage</h2>
+        <label>Principal ($)</label>
+        <input type="number" id="loan-principal" placeholder="200000">
+        <label>Annual Interest (%)</label>
+        <input type="number" id="loan-rate" placeholder="3.5" step="0.01">
+        <label>Years</label>
+        <input type="number" id="loan-years" placeholder="30">
+        <button class="btn equals" id="loan-calc">Calculate</button>
+        <div class="result" id="loan-res">Result</div>
+    </div>
+
+    <!-- Tax -->
+    <div class="panel" id="tax">
+        <h2>Tax Calculator</h2>
+        <label>Income ($)</label>
+        <input type="number" id="tax-income" placeholder="50000">
+        <label>Tax Rate (%)</label>
+        <input type="number" id="tax-rate" placeholder="22" step="0.1">
+        <button class="btn equals" id="tax-calc">Calculate Tax</button>
+        <div class="result" id="tax-res">Result</div>
+    </div>
+
+    <!-- Date/Time -->
+    <div class="panel" id="date">
+        <h2>Date & Time</h2>
+        <label>Start Date</label>
+        <input type="date" id="date-start">
+        <label>End Date</label>
+        <input type="date" id="date-end">
+        <button class="btn equals" id="date-calc">Days Between</button>
+        <div class="result" id="date-res">Result</div>
+    </div>
+
+    <!-- Percentage -->
+    <div class="panel" id="pct">
+        <h2>Percentage</h2>
+        <label>Value</label>
+        <input type="number" id="pct-val" placeholder="200">
+        <label>Percentage (%)</label>
+        <input type="number" id="pct-pct" placeholder="15" step="0.1">
+        <button class="btn equals" id="pct-calc">Calculate</button>
+        <div class="result" id="pct-res">Result</div>
+    </div>
+
+    <!-- Financial (PV/FV) -->
+    <div class="panel" id="fin">
+        <h2>Financial (PV/FV)</h2>
+        <label>Present Value ($)</label>
+        <input type="number" id="fin-pv" placeholder="1000">
+        <label>Interest Rate (%)</label>
+        <input type="number" id="fin-rate" placeholder="5" step="0.01">
+        <label>Periods (years)</label>
+        <input type="number" id="fin-n" placeholder="10">
+        <button class="btn equals" id="fin-calc">Future Value</button>
+        <div class="result" id="fin-res">Result</div>
+    </div>
+
+    <!-- Calorie -->
+    <div class="panel" id="cal">
+        <h2>Calorie Calculator</h2>
+        <label>Age</label>
+        <input type="number" id="cal-age" placeholder="30">
+        <label>Gender</label>
+        <select id="cal-gender">
+            <option value="m">Male</option>
+            <option value="f">Female</option>
+        </select>
+        <label>Weight (kg)</label>
+        <input type="number" id="cal-weight" placeholder="70">
+        <label>Height (cm)</label>
+        <input type="number" id="cal-height" placeholder="170">
+        <label>Activity</label>
+        <select id="cal-act">
+            <option value="1.2">Sedentary</option>
+            <option value="1.375">Light</option>
+            <option value="1.55">Moderate</option>
+            <option value="1.725">Active</option>
+            <option value="1.9">Very Active</option>
+        </select>
+        <button class="btn equals" id="cal-calc">Daily Calories</button>
+        <div class="result" id="cal-res">Result</div>
+    </div>
+
+    <!-- Investment -->
+    <div class="panel" id="inv">
+        <h2>Investment Return</h2>
+        <label>Initial ($)</label>
+        <input type="number" id="inv-init" placeholder="10000">
+        <label>Annual Return (%)</label>
+        <input type="number" id="inv-ret" placeholder="7" step="0.1">
+        <label>Years</label>
+        <input type="number" id="inv-yrs" placeholder="20">
+        <button class="btn equals" id="inv-calc">Future Value</button>
+        <div class="result" id="inv-res">Result</div>
+    </div>
+
+    <!-- Tip -->
+    <div class="panel" id="tip">
+        <h2>Tip Calculator</h2>
+        <label>Bill ($)</label>
+        <input type="number" id="tip-bill" placeholder="120" step="0.01">
+        <label>Tip (%)</label>
+        <input type="number" id="tip-pct" placeholder="15" step="0.1">
+        <label>People</label>
+        <input type="number" id="tip-people" placeholder="2">
+        <button class="btn equals" id="tip-calc">Calculate</button>
+        <div class="result" id="tip-res">Result</div>
+    </div>
+
+    <!-- Age -->
+    <div class="panel" id="age">
+        <h2>Age Calculator</h2>
+        <label>Birth Date</label>
+        <input type="date" id="age-dob">
+        <button class="btn equals" id="age-calc">Calculate Age</button>
+        <div class="result" id="age-res">Result</div>
+    </div>
+
+    <!-- Salary -->
+    <div class="panel" id="sal">
+        <h2>Salary Calculator</h2>
+        <label>Hourly Rate ($)</label>
+        <input type="number" id="sal-hourly" placeholder="25" step="0.01">
+        <label>Hours/Week</label>
+        <input type="number" id="sal-hours" placeholder="40">
+        <label>Weeks/Year</label>
+        <input type="number" id="sal-weeks" placeholder="52">
+        <button class="btn equals" id="sal-calc">Annual Salary</button>
+        <div class="result" id="sal-res">Result</div>
+    </div>
+    </div>
+</div>
+    <script>
+        /* ====== TABS ====== */
+        const panels = [
+            {id:'basic', name:'Scientific'},
+            {id:'unit', name:'Unit Converter'},
+            {id:'bmi', name:'BMI'},
+            {id:'loan', name:'Loan'},
+            {id:'tax', name:'Tax'},
+            {id:'date', name:'Date/Time'},
+            {id:'pct', name:'Percentage'},
+            {id:'fin', name:'Financial'},
+            {id:'cal', name:'Calorie'},
+            {id:'inv', name:'Investment'},
+            {id:'tip', name:'Tip'},
+            {id:'age', name:'Age'},
+            {id:'sal', name:'Salary'}
+        ];
+        const tabs = document.getElementById('tabs');
+        panels.forEach(p => {
+            const b = document.createElement('button');
+            b.className = 'tab';
+            b.textContent = p.name;
+            b.dataset.panel = p.id;
+            tabs.appendChild(b);
+        });
+        tabs.addEventListener('click', e => {
+            if (e.target.classList.contains('tab')) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                e.target.classList.add('active');
+                document.getElementById(e.target.dataset.panel).classList.add('active');
+            }
+        });
+        tabs.firstChild.classList.add('active');
+
+        /* ====== BASIC/SCIENTIFIC ====== */
+        const sciPrev = document.getElementById('sci-prev');
+        const sciCurr = document.getElementById('sci-curr');
+        let sciBuffer = '', sciOp = '', sciReset = false;
+
+        function sciUpdate() {
+            sciCurr.textContent = sciBuffer || '0';
+            sciPrev.textContent = sciPrev.textContent || '';
+        }
+        document.querySelectorAll('[data-sci]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = btn.dataset.sci;
+                if (v === 'ac') { sciBuffer = ''; sciOp = ''; sciPrev.textContent = ''; sciUpdate(); return; }
+                if (v === 'del') { sciBuffer = sciBuffer.slice(0,-1); sciUpdate(); return; }
+                if (v === '=') {
+                    if (!sciOp || !sciBuffer) return;
+                    const prev = parseFloat(sciPrev.textContent.replace(/×|÷|−|\+/,''));
+                    const curr = parseFloat(sciBuffer);
+                    let res = 0;
+                    switch(sciOp) {
+                        case '+': res = prev + curr; break;
+                        case '-': res = prev - curr; break;
+                        case '*': res = prev * curr; break;
+                        case '/': res = prev / curr; break;
+                        case '^': res = Math.pow(prev, curr); break;
+                    }
+                    sciBuffer = res.toString();
+                    sciOp = '';
+                    sciPrev.textContent = '';
+                    sciUpdate();
+                    sciReset = true;
+                    return;
+                }
+                if (['+','-','*','/','^'].includes(v)) {
+                    if (sciBuffer) {
+                        sciOp = v;
+                        sciPrev.textContent = sciBuffer + ' ' + (v==='*'?'×':v==='/'?'÷':v==='-'?'−':v) + ' ';
+                        sciBuffer = '';
+                    }
+                    return;
+                }
+                if (v === '√') { sciBuffer = Math.sqrt(parseFloat(sciBuffer)).toString(); sciUpdate(); return; }
+                if (v === 'sin') { sciBuffer = Math.sin(parseFloat(sciBuffer)*Math.PI/180).toString(); sciUpdate(); return; }
+                if (v === 'cos') { sciBuffer = Math.cos(parseFloat(sciBuffer)*Math.PI/180).toString(); sciUpdate(); return; }
+                if (v === 'tan') { sciBuffer = Math.tan(parseFloat(sciBuffer)*Math.PI/180).toString(); sciUpdate(); return; }
+                if (v === 'π') { sciBuffer = Math.PI.toString(); sciUpdate(); return; }
+                if (sciReset) { sciBuffer = ''; sciReset = false; }
+                sciBuffer += v;
+                sciUpdate();
+            });
+        });
+
+        /* ====== UNIT CONVERTER ====== */
+        const unitFrom = document.getElementById('unit-from');
+        const unitTo = document.getElementById('unit-to-type');
+        const unitFromType = document.getElementById('unit-from-type');
+        const unitRes = document.getElementById('unit-res');
+        document.getElementById('unit-convert').onclick = () => {
+            const val = parseFloat(unitFrom.value);
+            if (isNaN(val)) return;
+            const factors = { m:1, km:1000, mi:1609.34, ft:0.3048, cm:0.01 };
+            const base = val * factors[unitFromType.value];
+            const out = base / factors[unitTo.value];
+            unitRes.textContent = out.toFixed(4) + ' ' + unitTo.value;
+        };
+
+        /* ====== BMI ====== */
+        document.getElementById('bmi-calc').onclick = () => {
+            const w = parseFloat(document.getElementById('bmi-weight').value);
+            const h = parseFloat(document.getElementById('bmi-height').value)/100;
+            const bmi = w / (h*h);
+            let cat = '';
+            if (bmi < 18.5) cat = 'Underweight';
+            else if (bmi < 24.9) cat = 'Normal';
+            else if (bmi < 29.9) cat = 'Overweight';
+            else cat = 'Obese';
+            document.getElementById('bmi-res').textContent = bmi.toFixed(2) + ' (' + cat + ')';
+        };
+
+        /* ====== LOAN ====== */
+        document.getElementById('loan-calc').onclick = () => {
+            const p = parseFloat(document.getElementById('loan-principal').value);
+            const r = parseFloat(document.getElementById('loan-rate').value)/100/12;
+            const n = parseFloat(document.getElementById('loan-years').value)*12;
+            const emi = (p*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+            document.getElementById('loan-res').textContent = 'Monthly: $' + emi.toFixed(2) + ' | Total: $' + (emi*n).toFixed(2);
+        };
+
+        /* ====== TAX ====== */
+        document.getElementById('tax-calc').onclick = () => {
+            const inc = parseFloat(document.getElementById('tax-income').value);
+            const rate = parseFloat(document.getElementById('tax-rate').value)/100;
+            document.getElementById('tax-res').textContent = 'Tax: $' + (inc*rate).toFixed(2) + ' | Net: $' + (inc*(1-rate)).toFixed(2);
+        };
+
+        /* ====== DATE ====== */
+        document.getElementById('date-calc').onclick = () => {
+            const s = new Date(document.getElementById('date-start').value);
+            const e = new Date(document.getElementById('date-end').value);
+            const diff = Math.ceil((e-s)/(1000*60*60*24));
+            document.getElementById('date-res').textContent = 'Days: ' + diff;
+        };
+
+        /* ====== PERCENTAGE ====== */
+        document.getElementById('pct-calc').onclick = () => {
+            const val = parseFloat(document.getElementById('pct-val').value);
+            const pct = parseFloat(document.getElementById('pct-pct').value);
+            document.getElementById('pct-res').textContent = (val*pct/100).toFixed(2) + ' (' + pct + '% of ' + val + ')';
+        };
+
+        /* ====== FINANCIAL FV ====== */
+        document.getElementById('fin-calc').onclick = () => {
+            const pv = parseFloat(document.getElementById('fin-pv').value);
+            const r = parseFloat(document.getElementById('fin-rate').value)/100;
+            const n = parseFloat(document.getElementById('fin-n').value);
+            const fv = pv * Math.pow(1+r, n);
+            document.getElementById('fin-res').textContent = 'Future Value: $' + fv.toFixed(2);
+        };
+
+        /* ====== CALORIE ====== */
+        document.getElementById('cal-calc').onclick = () => {
+            const age = parseFloat(document.getElementById('cal-age').value);
+            const g = document.getElementById('cal-gender').value;
+            const w = parseFloat(document.getElementById('cal-weight').value);
+            const h = parseFloat(document.getElementById('cal-height').value);
+            const act = parseFloat(document.getElementById('cal-act').value);
+            let bmr = (g==='m') ? 10*w + 6.25*h - 5*age + 5 : 10*w + 6.25*h - 5*age - 161;
+            document.getElementById('cal-res').textContent = 'Daily Calories: ' + Math.round(bmr*act);
+        };
+
+        /* ====== INVESTMENT ====== */
+        document.getElementById('inv-calc').onclick = () => {
+            const init = parseFloat(document.getElementById('inv-init').value);
+            const ret = parseFloat(document.getElementById('inv-ret').value)/100;
+            const yrs = parseFloat(document.getElementById('inv-yrs').value);
+            const fv = init * Math.pow(1+ret, yrs);
+            document.getElementById('inv-res').textContent = 'Future Value: $' + fv.toFixed(2);
+        };
+
+        /* ====== TIP ====== */
+        document.getElementById('tip-calc').onclick = () => {
+            const bill = parseFloat(document.getElementById('tip-bill').value);
+            const pct = parseFloat(document.getElementById('tip-pct').value);
+            const ppl = parseInt(document.getElementById('tip-people').value) || 1;
+            const tip = bill * pct/100;
+            document.getElementById('tip-res').textContent = 'Tip: $' + tip.toFixed(2) + ' | Per person: $' + (tip/ppl).toFixed(2);
+        };
+
+        /* ====== AGE ====== */
+        document.getElementById('age-calc').onclick = () => {
+            const dob = new Date(document.getElementById('age-dob').value);
+            const today = new Date();
+            const y = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            const d = today.getDate() - dob.getDate();
+            document.getElementById('age-res').textContent = 'Age: ' + y + ' years ' + (m>0?m:m+12) + ' months';
+        };
+
+        /* ====== SALARY ====== */
+        document.getElementById('sal-calc').onclick = () => {
+            const h = parseFloat(document.getElementById('sal-hourly').value);
+            const hrs = parseFloat(document.getElementById('sal-hours').value);
+            const wks = parseFloat(document.getElementById('sal-weeks').value);
+            const annual = h * hrs * wks;
+            document.getElementById('sal-res').textContent = 'Annual Salary: $' + annual.toFixed(2);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder/Decoder</title>
+    <link rel="stylesheet" href="./tools.css">
+    <style>
+        /* Tool-specific styles */
+        :root {
+            --accent: #0077ff;
+            --accent-hover: #005fd1;
+            --card: #f5f7fa1b;
+            --text: #e3e3e3;
+            --border: #e1e4e822;
+            --radius: 8px;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            border-radius: var(--radius);
+            width: 100%;
+            padding-right: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.75rem;
+            text-align: center;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        textarea {
+            width: calc(100% - 20px);
+            height: 120px;
+            padding: 0.75rem;
+            padding-right: 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            resize: vertical;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text);
+            background: var(--card);
+            transition: border-color 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+        button {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #encode-button, #decode-button {
+            background: var(--accent);
+            color: #fff;
+        }
+        #encode-button:hover, #decode-button:hover {
+            background: var(--accent-hover);
+        }
+        #decode-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        #copy-button {
+            background: #28a745;
+            color: #fff;
+        }
+        #copy-button:hover {
+            background: #218838;
+        }
+        #copy-button.copied {
+            background: #6c757d;
+        }
+        .output-wrapper {
+            position: relative;
+            margin-top: 1rem;
+        }
+        #error-message {
+            color: #d32f2f;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        /* Side-by-side layout for larger screens */
+        .grid-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+        .grid-wrapper .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mobile: stack vertically */
+        @media (max-width: 768px) {
+            .grid-wrapper {
+                flex-direction: column;
+            }
+        }
+
+        /* Image input styles */
+        #image-input {
+            display: none;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 120px;
+            margin-top: 0.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+        .input-type-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .input-type-selector button {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .input-type-selector button.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Base64 Encoder/Decoder</h1>
+        <div class="button-group">
+            <button id="encode-button">Encode to Base64</button>
+            <button id="decode-button">Decode from Base64</button>
+        </div>
+        <div class="grid-wrapper">
+            <div class="panel">
+                <label for="input-text">Input:</label>
+                <div class="input-type-selector">
+                    <button id="text-input-btn" class="active">Text</button>
+                    <button id="image-input-btn">Image</button>
+                </div>
+                <textarea id="input-text" placeholder="Enter text or Base64 string here..."></textarea>
+                <input type="file" id="image-input" accept="image/*">
+                <img id="image-preview" class="image-preview" style="display:none;">
+            </div>
+            <div class="panel">
+                <label for="output-text" class="output-label">Output:</label>
+                <div class="output-wrapper">
+                    <textarea id="output-text" readonly></textarea>
+                    <button id="copy-button" style="margin-top:0.5rem;width:100%;">Copy Output</button>
+                </div>
+            </div>
+        </div>
+        <div id="error-message" class="error"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputText = document.getElementById('input-text');
+            const imageInput = document.getElementById('image-input');
+            const imagePreview = document.getElementById('image-preview');
+            const textInputBtn = document.getElementById('text-input-btn');
+            const imageInputBtn = document.getElementById('image-input-btn');
+            const outputText = document.getElementById('output-text');
+            const encodeButton = document.getElementById('encode-button');
+            const decodeButton = document.getElementById('decode-button');
+            const copyButton = document.getElementById('copy-button');
+            const errorMessage = document.getElementById('error-message');
+
+            let currentInputType = 'text';
+
+            function displayError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+
+            function clearError() {
+                errorMessage.textContent = '';
+                errorMessage.style.display = 'none';
+            }
+
+            function switchInputType(type) {
+                currentInputType = type;
+                if (type === 'text') {
+                    inputText.style.display = 'block';
+                    imageInput.style.display = 'none';
+                    imagePreview.style.display = 'none';
+                    textInputBtn.classList.add('active');
+                    imageInputBtn.classList.remove('active');
+                    decodeButton.disabled = false;
+                } else {
+                    inputText.style.display = 'none';
+                    imageInput.style.display = 'block';
+                    imagePreview.style.display = 'block';
+                    textInputBtn.classList.remove('active');
+                    imageInputBtn.classList.add('active');
+                    decodeButton.disabled = true;
+                }
+                clearError();
+            }
+
+            textInputBtn.addEventListener('click', () => switchInputType('text'));
+            imageInputBtn.addEventListener('click', () => switchInputType('image'));
+
+            imageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        imagePreview.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            encodeButton.addEventListener('click', () => {
+                clearError();
+                try {
+                    if (currentInputType === 'text') {
+                        const encoded = btoa(inputText.value);
+                        outputText.value = encoded;
+                    } else {
+                        const file = imageInput.files[0];
+                        if (!file) {
+                            displayError('Please select an image file');
+                            return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            const dataUrl = event.target.result;
+                            outputText.value = dataUrl;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                } catch (e) {
+                    displayError('Encoding error: ' + e.message);
+                }
+            });
+
+            decodeButton.addEventListener('click', () => {
+                clearError();
+                try {
+                    if (currentInputType === 'text') {
+                        const decoded = atob(inputText.value);
+                        outputText.value = decoded;
+                    } else {
+                        displayError('Decoding is only available for text input');
+                    }
+                } catch (e) {
+                    displayError('Decoding error: ' + e.message + '. Please ensure the input is a valid Base64 string.');
+                }
+            });
+
+            copyButton.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(outputText.value);
+                    copyButton.textContent = 'Copied!';
+                    copyButton.classList.add('copied');
+                    setTimeout(() => {
+                        copyButton.textContent = 'Copy Output';
+                        copyButton.classList.remove('copied');
+                    }, 1500);
+                } catch (err) {
+                    displayError('Failed to copy: ' + err.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

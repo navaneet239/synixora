@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Generator</title>
+    <link rel="stylesheet" href="./tools.css">
+    <style>
+        /* Tool-specific styles */
+        .meme-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            overflow: hidden;
+        }
+        .meme-image {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+        .meme-text {
+            position: absolute;
+            width: 90%;
+            text-align: center;
+            color: white;
+            font-size: 2em;
+            font-family: 'Impact', sans-serif;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+                         2px 0px 0 #000, 0px 2px 0 #000, -2px 0px 0 #000, 0px -2px 0 #000;
+            pointer-events: none; /* Allow clicking through text to image */
+        }
+        .meme-text.top {
+            top: 10px;
+        }
+        .meme-text.bottom {
+            bottom: 10px;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meme Generator</h1>
+        <div class="controls">
+            <input type="file" id="image-upload" accept="image/*">
+            <input type="text" id="top-text-input" placeholder="Top text">
+            <input type="text" id="bottom-text-input" placeholder="Bottom text">
+            <button id="download-meme">Download Meme</button>
+        </div>
+        <div class="meme-container">
+            <img id="meme-image" class="meme-image" src="" alt="Upload an image">
+            <div id="top-text" class="meme-text top"></div>
+            <div id="bottom-text" class="meme-text bottom"></div>
+        </div>
+        <div id="error-message" class="error"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageUpload = document.getElementById('image-upload');
+            const memeImage = document.getElementById('meme-image');
+            const topTextInput = document.getElementById('top-text-input');
+            const bottomTextInput = document.getElementById('bottom-text-input');
+            const topText = document.getElementById('top-text');
+            const bottomText = document.getElementById('bottom-text');
+            const downloadMemeButton = document.getElementById('download-meme');
+            const memeContainer = document.querySelector('.meme-container');
+            const errorMessage = document.getElementById('error-message');
+
+            function displayError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+
+            function clearError() {
+                errorMessage.textContent = '';
+                errorMessage.style.display = 'none';
+            }
+
+            imageUpload.addEventListener('change', (event) => {
+                clearError();
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        memeImage.src = e.target.result;
+                    };
+                    reader.onerror = () => {
+                        displayError('Error loading image.');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    memeImage.src = '';
+                }
+            });
+
+            topTextInput.addEventListener('input', (e) => {
+                topText.textContent = e.target.value;
+            });
+
+            bottomTextInput.addEventListener('input', (e) => {
+                bottomText.textContent = e.target.value;
+            });
+
+            downloadMemeButton.addEventListener('click', () => {
+                clearError();
+                if (!memeImage.src) {
+                    displayError('Please upload an image first.');
+                    return;
+                }
+
+                domtoimage.toPng(memeContainer)
+                    .then(function (dataUrl) {
+                        const link = document.createElement('a');
+                        link.download = 'meme.png';
+                        link.href = dataUrl;
+                        link.click();
+                    })
+                    .catch(function (error) {
+                        displayError('Oops, something went wrong! ' + error);
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

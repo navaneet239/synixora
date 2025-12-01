@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML-CSS-JS Minifier/Beautifier</title>
+    <link rel="stylesheet" href="./tools.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.0/beautify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.0/beautify-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.0/beautify-html.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-minifier/4.0.0/htmlminifier.min.js"></script>
+    <style>
+        :root {
+            --accent: #00c2ff;
+            --accent-dark: #0099cc;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --border: #334155;
+            --error: #f87171;
+            --success: #34d399;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, sans-serif;
+            line-height: 1.5;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2rem;
+            margin: 0 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        select {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+        button {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: var(--accent-dark);
+        }
+        #copy-button {
+            background: var(--border);
+            color: var(--text);
+        }
+        #copy-button:hover {
+            background: #475569;
+        }
+        .io-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .io-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        .pane {
+            display: flex;
+            flex-direction: column;
+            background: var(--card);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            border: 1px solid var(--border);
+        }
+        .pane-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+        textarea {
+            width: calc(100% - 30px);
+            flex: 1;
+            min-height: 350px;
+            background: #0b1220;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: "Fira Code", monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+        #error-message {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--error);
+            border: 1px solid var(--error);
+            border-radius: 0.5rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML-CSS-JS Minifier/Beautifier</h1>
+
+        <div class="toolbar">
+            <select id="tool-select" aria-label="Select Tool">
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="js">JavaScript</option>
+            </select>
+
+            <div class="button-group">
+                <button id="minify-button">Minify</button>
+                <button id="beautify-button">Beautify</button>
+            </div>
+        </div>
+
+        <div class="io-wrapper">
+            <div class="pane">
+                <div class="pane-header">
+                    <label for="input-code">Input</label>
+                </div>
+                <textarea id="input-code" placeholder="Paste your code here…"></textarea>
+            </div>
+
+            <div class="pane">
+                <div class="pane-header">
+                    <label for="output-code">Output</label>
+                    <button id="copy-button">Copy</button>
+                </div>
+                <textarea id="output-code" readonly></textarea>
+            </div>
+        </div>
+
+        <div id="error-message" role="alert"></div>
+    </div>
+
+    <script>
+        // Basic JavaScript minifier function
+        function minifyJS(code) {
+            // Remove comments
+            code = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+            // Remove extra whitespace
+            code = code.replace(/\s+/g, ' ');
+            code = code.replace(/ ?([\{\}\,\;\:\=\+\-\*\/\&\|\!\~\^\%\<\>\?]) ?/g, '$1');
+            code = code.replace(/\s*([\(\[])\s*/g, '$1');
+            code = code.replace(/\s*([\)\]])\s*/g, '$1');
+            code = code.trim();
+            return code;
+        }
+
+        // Basic CSS minifier function
+        function minifyCSS(code) {
+            // Remove comments
+            code = code.replace(/\/\*[\s\S]*?\*\//g, '');
+            // Remove newlines and tabs
+            code = code.replace(/\n|\t/g, '');
+            // Remove extra whitespace
+            code = code.replace(/\s*([\{\}\:\;\,\>\+\~])\s*/g, '$1');
+            code = code.replace(/\s+/g, ' ');
+            code = code.trim();
+            return code;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const toolSelect = document.getElementById('tool-select');
+            const inputCode = document.getElementById('input-code');
+            const outputCode = document.getElementById('output-code');
+            const minifyButton = document.getElementById('minify-button');
+            const beautifyButton = document.getElementById('beautify-button');
+            const copyButton = document.getElementById('copy-button');
+            const errorMessage = document.getElementById('error-message');
+
+            function displayError(msg) {
+                errorMessage.textContent = msg;
+                errorMessage.style.display = 'block';
+            }
+            function clearError() {
+                errorMessage.style.display = 'none';
+            }
+
+            copyButton.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(outputCode.value);
+                    copyButton.textContent = 'Copied!';
+                    setTimeout(() => (copyButton.textContent = 'Copy'), 1500);
+                } catch {
+                    outputCode.select();
+                    document.execCommand('copy');
+                }
+            });
+
+            minifyButton.addEventListener('click', () => {
+                clearError();
+                const type = toolSelect.value;
+                const code = inputCode.value.trim();
+                if (!code) return;
+                try {
+                    let out = '';
+                    if (type === 'html') {
+                        out = require('html-minifier').minify(code, {
+                            collapseWhitespace: true,
+                            removeComments: true,
+                            removeRedundantAttributes: true,
+                            removeScriptTypeAttributes: true,
+                            removeStyleLinkTypeAttributes: true,
+                            useShortDoctype: true
+                        });
+                    } else if (type === 'css') {
+                        out = minifyCSS(code);
+                    } else if (type === 'js') {
+                        out = minifyJS(code);
+                    }
+                    outputCode.value = out;
+                } catch (e) {
+                    displayError('Minification error: ' + e.message);
+                }
+            });
+
+            beautifyButton.addEventListener('click', () => {
+                clearError();
+                const type = toolSelect.value;
+                const code = inputCode.value.trim();
+                if (!code) return;
+                try {
+                    let out = '';
+                    if (type === 'html') out = html_beautify(code, { indent_size: 2 });
+                    else if (type === 'css') out = css_beautify(code, { indent_size: 2 });
+                    else if (type === 'js') out = js_beautify(code, { indent_size: 2 });
+                    outputCode.value = out;
+                } catch (e) {
+                    displayError('Beautification error: ' + e.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

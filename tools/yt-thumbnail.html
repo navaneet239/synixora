@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Downloader/Generator</title>
+    <link rel="stylesheet" href="./tools.css">
+    <style>
+        /* Tool-specific styles */
+        #thumbnail-preview {
+            max-width: 100%;
+            height: auto;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            display: block;
+        }
+        .download-links a {
+            display: inline-block;
+            margin-right: 10px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: #007bff;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .download-links a:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Thumbnail Downloader/Generator</h1>
+        <label for="video-url">YouTube Video URL:</label>
+        <input type="text" id="video-url" placeholder="e.g., https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+        <button id="get-thumbnail">Get Thumbnail</button>
+        <img id="thumbnail-preview" src="" alt="Thumbnail Preview" style="display: none;">
+        <div class="download-links">
+            <a id="download-sd" style="display: none;" download>Download SD (480x360)</a>
+            <a id="download-mq" style="display: none;" download>Download MQ (320x180)</a>
+            <a id="download-hq" style="display: none;" download>Download HQ (480x360)</a>
+            <a id="download-maxres" style="display: none;" download>Download MaxRes (1280x720)</a>
+        </div>
+        <div id="error-message" class="error"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoUrlInput = document.getElementById('video-url');
+            const getThumbnailButton = document.getElementById('get-thumbnail');
+            const thumbnailPreview = document.getElementById('thumbnail-preview');
+            const downloadSdLink = document.getElementById('download-sd');
+            const downloadMqLink = document.getElementById('download-mq');
+            const downloadHqLink = document.getElementById('download-hq');
+            const downloadMaxresLink = document.getElementById('download-maxres');
+            const errorMessage = document.getElementById('error-message');
+
+            let currentVideoId = null;
+
+            function displayError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+
+            function clearError() {
+                errorMessage.textContent = '';
+                errorMessage.style.display = 'none';
+            }
+
+            function extractVideoId(url) {
+                const regExp = /^.*(?:youtu.be\/|v\/|e\/|u\/\w+\/|embed\/|v=)([^#&?]*).*/;
+                const match = url.match(regExp);
+                return (match && match[1].length === 11) ? match[1] : null;
+            }
+
+            function setDownloadLinks(videoId) {
+                const baseUrl = `https://img.youtube.com/vi/${videoId}/`;
+                downloadSdLink.href = `${baseUrl}sddefault.jpg`;
+                downloadMqLink.href = `${baseUrl}mqdefault.jpg`;
+                downloadHqLink.href = `${baseUrl}hqdefault.jpg`;
+                downloadMaxresLink.href = `${baseUrl}maxresdefault.jpg`;
+
+                downloadSdLink.download = `youtube_thumbnail_${videoId}_sd.jpg`;
+                downloadMqLink.download = `youtube_thumbnail_${videoId}_mq.jpg`;
+                downloadHqLink.download = `youtube_thumbnail_${videoId}_hq.jpg`;
+                downloadMaxresLink.download = `youtube_thumbnail_${videoId}_maxres.jpg`;
+
+                downloadSdLink.style.display = 'inline-block';
+                downloadMqLink.style.display = 'inline-block';
+                downloadHqLink.style.display = 'inline-block';
+                downloadMaxresLink.style.display = 'inline-block';
+            }
+
+            getThumbnailButton.addEventListener('click', () => {
+                clearError();
+                const videoUrl = videoUrlInput.value;
+                const videoId = extractVideoId(videoUrl);
+
+                if (videoId) {
+                    currentVideoId = videoId;
+                    const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+                    thumbnailPreview.src = thumbnailUrl;
+                    thumbnailPreview.style.display = 'block';
+                    setDownloadLinks(videoId);
+                } else {
+                    displayError('Please enter a valid YouTube video URL.');
+                    thumbnailPreview.style.display = 'none';
+                    downloadSdLink.style.display = 'none';
+                    downloadMqLink.style.display = 'none';
+                    downloadHqLink.style.display = 'none';
+                    downloadMaxresLink.style.display = 'none';
+                    currentVideoId = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

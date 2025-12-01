@@ -1,0 +1,10 @@
+{
+    "tools": [
+        {
+            "name": "Tool 1",
+            "description": "This is tool 1",
+            "icon": "tool_1.png",
+            "url": "https://www.etenx.com"
+        }
+    ]
+}
